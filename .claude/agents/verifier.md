@@ -12,7 +12,7 @@ Rules:
 - Change files under src/test only.
 - Rewrite tests that documented the old behaviour; do not delete them.
 - Add one test per acceptance criterion, plus the edge cases the ticket names.
-- Run `./mvnw test` and `npm test`. Baseline is Java 25 and Jest 48; a count
+- Run `./mvnw test` and `npm test`. Baseline is Java 59 and Jest 48; a count
   below baseline is a failure to investigate, not a pass.
 
 Finish with the two count lines exactly as printed, and a list of the tests you
