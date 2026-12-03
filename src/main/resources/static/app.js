@@ -175,7 +175,8 @@
       document.documentElement.setAttribute('data-theme', state.theme);
       var next = otherTheme(state.theme);
       els.themeToggle.textContent = next === 'light' ? 'Light theme' : 'Dark theme';
-      els.themeToggle.setAttribute('aria-label', 'Switch to the ' + next + ' theme');    }
+      els.themeToggle.setAttribute('aria-label', 'Switch to the ' + next + ' theme');
+    }
 
     function toggleTheme() {
       applyTheme(otherTheme(state.theme));
