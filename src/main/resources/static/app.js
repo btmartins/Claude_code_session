@@ -13,6 +13,8 @@
   var DEFAULT_PRESET_DAYS = 30;
   var LATE_LIMIT = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var THEME_KEY = 'ops-dashboard.theme';
+  var DEFAULT_THEME = 'dark'; // TODO-231 AC-4: dark unless the user picked light; the OS setting is ignored.
 
   // ---------- API client ----------
 
@@ -102,6 +104,28 @@
     return Math.round((parseIso(iso) - parseIso(today)) / 86400000);
   }
 
+  /** "light" or "dark"; anything else (missing, corrupted) gives the default theme. */
+  function normaliseTheme(value) {
+    return value === 'light' || value === 'dark' ? value : DEFAULT_THEME;
+  }
+
+  function otherTheme(theme) {
+    return theme === 'dark' ? 'light' : 'dark';
+  }
+
+  /** localStorage can be missing or throw (private mode, blocked storage): the toggle must still work. */
+  function themeStorage(document) {
+    var view = document.defaultView;
+    return {
+      read: function () {
+        try { return view.localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+      },
+      write: function (theme) {
+        try { view.localStorage.setItem(THEME_KEY, theme); } catch (e) { /* not persisted */ }
+      }
+    };
+  }
+
   // ---------- App ----------
 
   function initApp(document, fetchImpl) {
@@ -122,7 +146,8 @@
       chartOnTime: document.getElementById('chart-on-time'),
       chartTickets: document.getElementById('chart-tickets'),
       lateBody: document.getElementById('late-body'),
-      vendors: document.getElementById('vendors-list')
+      vendors: document.getElementById('vendors-list'),
+      themeToggle: document.getElementById('theme-toggle')
     };
 
     var state = {
@@ -136,8 +161,29 @@
       tickets: [],
       vendors: [],
       error: null,
-      vendorsError: null
+      vendorsError: null,
+      theme: DEFAULT_THEME
     };
+
+    // ---------- Theme (TODO-231) ----------
+
+    var storage = themeStorage(document);
+
+    /** Colours come from CSS variables keyed on <html data-theme>; JavaScript only sets the attribute. */
+    function applyTheme(theme) {
+      state.theme = normaliseTheme(theme);
+      document.documentElement.setAttribute('data-theme', state.theme);
+      var next = otherTheme(state.theme);
+      els.themeToggle.textContent = next === 'light' ? 'Light theme' : 'Dark theme';
+      els.themeToggle.setAttribute('aria-label', 'Switch to the ' + next + ' theme');    }
+
+    function toggleTheme() {
+      applyTheme(otherTheme(state.theme));
+      storage.write(state.theme);
+    }
+
+    applyTheme(storage.read());
+    els.themeToggle.addEventListener('click', toggleTheme);
 
     function svgEl(name, attrs, text) {
       var el = document.createElementNS(SVG_NS, name);
@@ -359,6 +405,7 @@
       state: state,
       load: load,
       selectPreset: selectPreset,
+      toggleTheme: toggleTheme,
       api: api
     };
   }
