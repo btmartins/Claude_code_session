@@ -20,6 +20,6 @@ public class KpiController {
     @GetMapping("/api/kpis")
     public Kpis kpis(@RequestParam(required = false) String from,
                      @RequestParam(required = false) String to) {
-        return repository.kpis(DateRange.resolve(from, to, clock));
+        return repository.kpis(QueryParams.dateRange(from, to, clock));
     }
 }

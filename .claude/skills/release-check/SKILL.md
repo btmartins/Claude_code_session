@@ -25,7 +25,7 @@ Invoke with `/release-check` before opening a PR.
 
 ## Constraints
 
-- Baseline: **Java 25**, **Jest 48** (after TODO-231).
+- Baseline: **Java 59**, **Jest 48** (after TODO-232).
 - A count BELOW the baseline is a **FAIL**, even if every test that ran passed.
   Fewer tests means something was deleted or skipped; find out what before
   reporting.
@@ -39,7 +39,7 @@ Invoke with `/release-check` before opening a PR.
 
 ```
 Release check
-  Java:  <n> run, <f> failures, <e> errors   (baseline 25)  PASS|FAIL
+  Java:  <n> run, <f> failures, <e> errors   (baseline 59)  PASS|FAIL
   Jest:  <n> passed, <t> total               (baseline 48)  PASS|FAIL
   Verdict: READY | NOT READY
   Notes: <one line per problem, or "none">
